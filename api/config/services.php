@@ -35,4 +35,6 @@ return [
         ],
     ],
 
+    'worker' => ['token' => env('WORKER_TOKEN')],
+
 ];

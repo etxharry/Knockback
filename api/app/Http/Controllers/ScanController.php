@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Site;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class ScanController extends Controller
+{
+    private function site(Request $request, int $id): Site
+    {
+        return Site::where('user_id', $request->user()->id)->findOrFail($id);
+    }
+
+    public function store(Request $request, int $id)
+    {
+        $site = $this->site($request, $id);
+        abort_unless($site->verified_at, 403, 'Verify this site first.');
+        $busy = DB::table('scans')->where('site_id', $site->id)->whereIn('status', ['queued', 'running'])->exists();
+        abort_if($busy, 409, 'A scan is already in progress.');
+        $scanId = DB::table('scans')->insertGetId([
+            'site_id' => $site->id, 'scanner' => 'basic', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        return response()->json(['scan_id' => $scanId], 202);
+    }
+
+    public function show(Request $request, int $id)
+    {
+        $scan = DB::table('scans')->where('site_id', $this->site($request, $id)->id)->latest('id')->first();
+        abort_unless($scan, 404, 'No scans yet.');
+
+        return ['scan' => $scan, 'findings' => DB::table('findings')->where('scan_id', $scan->id)->get()];
+    }
+
+    // Accept the scripts seen in the latest scan as the new normal.
+    public function approve(Request $request, int $id)
+    {
+        $rows = DB::table('script_snapshots')->where('site_id', $this->site($request, $id)->id);
+        $latest = (clone $rows)->max('last_seen_at');
+        DB::transaction(function () use ($rows, $latest) {
+            (clone $rows)->where('last_seen_at', '<', $latest)->delete();
+            (clone $rows)->update(['approved' => true]);
+        });
+
+        return response()->noContent();
+    }
+}
