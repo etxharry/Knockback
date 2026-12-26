@@ -12,7 +12,7 @@ class ScanTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_scan_needs_verification_and_saves_findings(): void
+    public function test_unverified_site_can_be_scanned_and_findings_are_saved(): void
     {
         config(['services.worker.token' => 'test-token']);
         Sanctum::actingAs($user = User::factory()->create());
@@ -20,9 +20,6 @@ class ScanTest extends TestCase
         $site->user_id = $user->id;
         $site->save();
 
-        $this->postJson("/api/sites/{$site->id}/scans")->assertForbidden();
-        $site->verified_at = now();
-        $site->save();
         $id = $this->postJson("/api/sites/{$site->id}/scans")->assertStatus(202)->json('scan_id');
 
         $this->postJson('/api/worker/claim')->assertUnauthorized();

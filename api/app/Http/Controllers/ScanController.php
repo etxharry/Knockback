@@ -16,7 +16,6 @@ class ScanController extends Controller
     public function store(Request $request, int $id)
     {
         $site = $this->site($request, $id);
-        abort_unless($site->verified_at, 403, 'Verify this site first.');
         $busy = DB::table('scans')->where('site_id', $site->id)->whereIn('status', ['queued', 'running'])->exists();
         abort_if($busy, 409, 'A scan is already in progress.');
         $scanId = DB::table('scans')->insertGetId([
