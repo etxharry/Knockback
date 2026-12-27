@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { api } from './api';
+import Sites from './Sites';
 import './style.css';
 
 const ORDER = ['critical', 'high', 'medium', 'low'];
@@ -137,6 +138,7 @@ function Scanner({ token, onExpired }) {
           <p>A scan cannot prove that a website is secure.</p>
         </section>
       )}
+      <Sites token={token} refresh={busy} />
     </>
   );
 }
