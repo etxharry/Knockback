@@ -22,6 +22,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('sites', [SiteController::class, 'store']);
     Route::post('sites/{id}/verify', [SiteController::class, 'verify'])->middleware('throttle:5,1');
     Route::post('sites/{id}/scans', [ScanController::class, 'store'])->middleware('throttle:5,1');
+    Route::get('sites/{id}/scans', [ScanController::class, 'index']);
+    Route::delete('sites/{id}', [SiteController::class, 'destroy']);
     Route::get('sites/{id}/scans/latest', [ScanController::class, 'show']);
     Route::post('sites/{id}/approve-scripts', [ScanController::class, 'approve']);
 });

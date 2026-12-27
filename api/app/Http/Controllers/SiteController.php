@@ -37,6 +37,13 @@ class SiteController extends Controller
         ], 201);
     }
 
+    public function destroy(Request $request, int $id)
+    {
+        Site::where('user_id', $request->user()->id)->findOrFail($id)->delete();
+
+        return response()->noContent();
+    }
+
     public function verify(Request $request, int $id, OwnershipVerifier $verifier)
     {
         $site = Site::where('user_id', $request->user()->id)->findOrFail($id);

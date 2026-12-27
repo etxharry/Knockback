@@ -6,6 +6,26 @@ function Site({ site, token, onVerified }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const domain = site.url.replace('https://', '');
+  const [history, setHistory] = useState(null);
+  const [removing, setRemoving] = useState(false);
+
+  async function toggleHistory() {
+    if (history) return setHistory(null);
+    try {
+      setHistory(await api(`/sites/${site.id}/scans`, { token }));
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function remove() {
+    try {
+      await api(`/sites/${site.id}`, { token, method: 'DELETE' });
+      onVerified();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
 
   async function verify() {
     setBusy(true); setError('');
@@ -25,6 +45,26 @@ function Site({ site, token, onVerified }) {
       {site.verified_at
         ? <span>✓ Verified, scanned daily</span>
         : <button className="link" onClick={() => setOpen(!open)}>Verify ownership</button>}
+      <div>
+        <button className="link" onClick={toggleHistory}>{history ? 'Hide history' : 'History'}</button>
+        {removing ? (
+          <>
+            <button className="link" onClick={remove}>Yes, delete this site and its history</button>
+            <button className="link" onClick={() => setRemoving(false)}>Keep it</button>
+          </>
+        ) : <button className="link" onClick={() => setRemoving(true)}>Remove</button>}
+      </div>
+      {history && (history.length === 0 ? <p>No scans yet.</p> : (
+        <ul>
+          {history.map((h) => (
+            <li key={h.id}>
+              {new Date(h.created_at.replace(' ', 'T') + 'Z').toLocaleString('en-GB')}:{' '}
+              {h.status === 'done' ? `${h.problems} problem(s)` : h.status}
+            </li>
+          ))}
+        </ul>
+      ))}
+      {error && !open && <p className="error">{error}</p>}
       {open && !site.verified_at && (
         <>
           <p>Ask whoever manages your website to do <b>one</b> of these, then press Check now.</p>

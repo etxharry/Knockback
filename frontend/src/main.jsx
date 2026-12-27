@@ -46,6 +46,20 @@ function Finding({ f, domain }) {
   );
 }
 
+function Approve({ token, siteId }) {
+  const [message, setMessage] = useState('');
+  const approve = () => api(`/sites/${siteId}/approve-scripts`, { token, method: 'POST' })
+    .then(() => setMessage('Saved. These scripts will not be reported again unless they change.'))
+    .catch((e) => setMessage(e.message));
+
+  return (
+    <div className="card">
+      <p>Did you or your developer make these script changes? Only approve them if you are sure.</p>
+      {message ? <p>{message}</p> : <button onClick={approve}>Yes, these changes are ours</button>}
+    </div>
+  );
+}
+
 function Login({ onToken }) {
   const [isNew, setNew] = useState(false);
   const [error, setError] = useState('');
@@ -129,6 +143,9 @@ function Scanner({ token, onExpired }) {
             <strong>{result.scan.status === 'done' ? verdict(problems) : 'We could not finish this scan.'}</strong>
           </p>
           {problems.map((f) => <Finding key={f.id} f={f} domain={result.domain} />)}
+          {problems.some((f) => /script (appeared|on your page has changed)/.test(f.what_happened)) && (
+            <Approve key={result.scan.id} token={token} siteId={result.scan.site_id} />
+          )}
           {checksPassed.length > 0 && (
             <>
               <h3>Checks that passed</h3>

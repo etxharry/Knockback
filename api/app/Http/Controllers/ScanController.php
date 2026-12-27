@@ -39,6 +39,18 @@ class ScanController extends Controller
         return ['scan' => $scan, 'findings' => DB::table('findings')->where('scan_id', $scan->id)->get()];
     }
 
+    public function index(Request $request, int $id)
+    {
+        $scans = DB::table('scans')->where('site_id', $this->site($request, $id)->id)->latest('id')->limit(10)->get();
+        $problems = DB::table('findings')->whereIn('scan_id', $scans->pluck('id'))
+            ->where('what_to_do', '!=', 'Nothing to do now.')->get()->countBy('scan_id');
+
+        return $scans->map(fn ($s) => [
+            'id' => $s->id, 'status' => $s->status, 'created_at' => $s->created_at,
+            'problems' => $problems->get($s->id, 0),
+        ]);
+    }
+
     // Accept the scripts seen in the latest scan as the new normal.
     public function approve(Request $request, int $id)
     {
