@@ -67,6 +67,9 @@ class WorkerController extends Controller
                 ->update(['status' => $data['ok'] ? 'done' : 'failed', 'finished_at' => $now]);
         });
 
+        // After the results are saved, so a mail problem cannot lose them.
+        app(\App\Services\Alerter::class)->send($id);
+
         return response()->noContent();
     }
 

@@ -6,6 +6,43 @@ import './style.css';
 const ORDER = ['critical', 'high', 'medium', 'low'];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+const passed = (f) => f.what_to_do === 'Nothing to do now.';
+const forDeveloper = (f) => f.what_to_do.startsWith('Ask your developer to ');
+
+function verdict(problems) {
+  const urgent = problems.filter((f) => ['critical', 'high'].includes(f.severity)).length;
+  const soon = problems.filter((f) => f.severity === 'medium').length;
+  const minor = problems.length - urgent - soon;
+  const head = urgent ? `${urgent} urgent problem(s). Act today.` : 'No urgent problems found.';
+  return `${head} ${soon} to improve soon, ${minor} minor.`;
+}
+
+function readable(evidence) {
+  if (!evidence.endsWith(' GMT')) return evidence;
+  const date = new Date(evidence);
+  return Number.isNaN(date.getTime()) ? evidence
+    : `Expires ${date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`;
+}
+
+function Finding({ f, domain }) {
+  const technical = forDeveloper(f);
+  const evidence = f.evidence === `https://${domain}/` ? '' : readable(f.evidence);
+  return (
+    <article className={`card ${f.severity}`}>
+      <strong>{f.severity.toUpperCase()}</strong>
+      <h3>{f.what_happened}</h3>
+      <p>{technical ? 'Forward this to your developer.' : f.what_to_do}</p>
+      {(technical || evidence) && (
+        <details>
+          <summary>Details</summary>
+          {technical && <p>{f.what_to_do}</p>}
+          {evidence && <small>{evidence}</small>}
+        </details>
+      )}
+    </article>
+  );
+}
+
 function Login({ onToken }) {
   const [isNew, setNew] = useState(false);
   const [error, setError] = useState('');
@@ -72,6 +109,8 @@ function Scanner({ token, onExpired }) {
   }
 
   const findings = result && [...result.findings].sort((a, b) => ORDER.indexOf(a.severity) - ORDER.indexOf(b.severity));
+  const problems = findings ? findings.filter((f) => !passed(f)) : [];
+  const checksPassed = findings ? findings.filter(passed) : [];
 
   return (
     <>
@@ -82,15 +121,19 @@ function Scanner({ token, onExpired }) {
       {error && <p className="error">{error}</p>}
       {result && (
         <section>
-          <h2>{result.domain}: {result.scan.status === 'done' ? `${findings.length} results` : 'scan incomplete'}</h2>
-          {findings.map((f) => (
-            <article key={f.id} className={`card ${f.severity}`}>
-              <strong>{f.severity.toUpperCase()}</strong>
-              <h3>{f.what_happened}</h3>
-              <p>{f.what_to_do}</p>
-              <small>{f.evidence}</small>
-            </article>
-          ))}
+          <h2>{result.domain}</h2>
+          <p className="card">
+            <strong>{result.scan.status === 'done' ? verdict(problems) : 'We could not finish this scan.'}</strong>
+          </p>
+          {problems.map((f) => <Finding key={f.id} f={f} domain={result.domain} />)}
+          {checksPassed.length > 0 && (
+            <>
+              <h3>Checks that passed</h3>
+              <ul>
+                {checksPassed.map((f) => <li key={f.id}>{f.what_happened} {readable(f.evidence)}.</li>)}
+              </ul>
+            </>
+          )}
           <p>A scan cannot prove that a website is secure.</p>
         </section>
       )}
