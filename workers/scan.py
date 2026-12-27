@@ -23,7 +23,8 @@ def check_ssl(url):
     if days < 14:
         return [finding(f"Your security certificate expires in {days} days.", "high",
                         "Ask your host to renew it now.", expires)]
-    return []
+    return [finding(f"Your security certificate is valid for {days} more days.", "low",
+                    "Nothing to do now.", expires)]
 
 class Scripts(HTMLParser):
     def __init__(self):

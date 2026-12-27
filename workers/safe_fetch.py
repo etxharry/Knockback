@@ -25,7 +25,7 @@ class Pinned(http.client.HTTPConnection):
         if self.tls:
             self.sock = ssl.create_default_context().wrap_socket(self.sock, server_hostname=self.host)
 
-def fetch(url, redirects=5):
+def fetch(url, redirects=5, headers=None):
     for _ in range(redirects + 1):
         u = urlsplit(url)
         if u.scheme not in ("http", "https") or not u.hostname:
@@ -44,6 +44,8 @@ def fetch(url, redirects=5):
                 continue
             if res.status != 200:
                 raise OSError(f"HTTP {res.status}")
+            if headers is not None:
+                headers.update({k.lower(): v for k, v in res.getheaders()})
             body, end = b"", time.monotonic() + 30
             while chunk := res.read1(65536):
                 body += chunk

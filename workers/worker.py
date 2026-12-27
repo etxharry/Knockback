@@ -1,5 +1,6 @@
 """Takes queued scans from the API. Needs WORKER_TOKEN; API_URL is optional."""
 import json, os, time, urllib.request
+from checks import instant
 from scan import check_ssl, compare, finding, snapshot
 
 API = os.environ.get("API_URL", "http://127.0.0.1:8000/api")
@@ -18,6 +19,7 @@ def run(job):
         findings = check_ssl(job["url"])
         if not any(f["severity"] == "critical" for f in findings):
             scripts = snapshot(job["url"])
+            findings += instant(job["url"], scripts)
             if job["baseline"] is not None:
                 findings += compare(job["baseline"], scripts)
     except Exception as e:
