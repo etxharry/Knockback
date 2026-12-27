@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from './api';
 
-function Site({ site, token, onVerified }) {
+export function Site({ site, token, onVerified }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -96,7 +96,12 @@ export default function Sites({ token, refresh }) {
   return (
     <section>
       <h2>Saved websites</h2>
-      {sites.map((s) => <Site key={s.id} site={s} token={token} onVerified={load} />)}
+      {sites.map((s) => (
+        <a key={s.id} className="card site" href={`#/site/${s.id}`}>
+          <strong>{s.url.replace('https://', '')}</strong>
+          <span>{s.verified_at ? 'Verified, scanned daily' : 'Not verified'}</span>
+        </a>
+      ))}
     </section>
   );
 }
