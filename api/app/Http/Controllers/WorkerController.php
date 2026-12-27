@@ -49,6 +49,7 @@ class WorkerController extends Controller
             'findings.*.what_to_do' => 'required|string',
             'findings.*.evidence' => 'required|string',
             'scripts' => 'nullable|array|max:200',
+            'scripts.*' => ['nullable', 'string', 'regex:/\A[a-f0-9]{64}\z/i'],
         ]);
 
         DB::transaction(function () use ($data, $id) {

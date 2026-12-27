@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Site;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 
 class ScanController extends Controller
 {
@@ -16,11 +17,16 @@ class ScanController extends Controller
     public function store(Request $request, int $id)
     {
         $site = $this->site($request, $id);
+        abort_unless($request->user()->hasVerifiedEmail(), 403, 'Confirm your email address before scanning.');
+        $limit = 'scans:' . $request->user()->id;
+        abort_if(RateLimiter::tooManyAttempts($limit, 20), 429, 'You have reached the daily limit of 20 scans.');
         $busy = DB::table('scans')->where('site_id', $site->id)->whereIn('status', ['queued', 'running'])->exists();
         abort_if($busy, 409, 'A scan is already in progress.');
         $scanId = DB::table('scans')->insertGetId([
             'site_id' => $site->id, 'scanner' => 'basic', 'created_at' => now(), 'updated_at' => now(),
         ]);
+
+        RateLimiter::hit($limit, 86400);
 
         return response()->json(['scan_id' => $scanId], 202);
     }

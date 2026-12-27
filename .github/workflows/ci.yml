@@ -21,6 +21,7 @@ jobs:
           php-version: '8.4'
           extensions: curl, mbstring, pdo_sqlite
       - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: composer audit
       - run: cp .env.example .env && php artisan key:generate
       - run: php artisan test
 
@@ -50,3 +51,4 @@ jobs:
         with:
           node-version: 22
       - run: npm ci && npm run build
+      - run: npm audit --audit-level=high

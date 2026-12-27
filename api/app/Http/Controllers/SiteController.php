@@ -24,6 +24,7 @@ class SiteController extends Controller
 
         $site = Site::where('user_id', $request->user()->id)->where('url', $url)->first();
         if (!$site) {
+            abort_if(Site::where('user_id', $request->user()->id)->count() >= 25, 422, 'You can save up to 25 websites.');
             $site = new Site(['url' => $url, 'verification_token' => Str::random(40)]);
             $site->user_id = $request->user()->id;
             $site->save();

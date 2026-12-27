@@ -1,4 +1,5 @@
 import unittest
+from safe_fetch import Blocked
 from checks import instant
 
 def site(found, http_to="https://s.test/"):
@@ -17,6 +18,19 @@ class Tests(unittest.TestCase):
         good = {"strict-transport-security": "max-age=1", "x-content-type-options": "nosniff",
                 "content-security-policy": "frame-ancestors 'none'"}
         self.assertEqual(instant("https://s.test/", {"https://s.test/a.js": "x"}, site(good)), [])
+
+    def test_blocked_http_probe_does_not_abort_scan(self):
+        good = {"strict-transport-security": "max-age=1", "x-content-type-options": "nosniff",
+                "content-security-policy": "frame-ancestors 'none'"}
+
+        def get(url, headers=None):
+            if headers is not None:
+                headers.update(good)
+            if url.startswith("http:"):
+                raise Blocked("plain HTTP host is not public")
+            return url, b""
+
+        self.assertEqual(instant("https://s.test/", {}, get), [])
 
 if __name__ == "__main__":
     unittest.main()

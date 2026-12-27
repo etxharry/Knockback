@@ -49,9 +49,10 @@ def snapshot(url, get=fetch):
     p = Scripts()
     p.feed(body.decode("utf-8", "replace"))
     snap = {}
+    deadline = time.monotonic() + 60  # one slow site must not hold up everyone else
     for src in p.src[:50]:
         full = urljoin(final, src)
-        try: snap[full] = digest(get(full)[1])
+        try: snap[full] = digest(get(full)[1]) if time.monotonic() < deadline else None
         except Exception: snap[full] = None
     for code in p.inline:
         h = digest(code.encode())

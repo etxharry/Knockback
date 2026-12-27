@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 from safe_fetch import Blocked, fetch
 from scan import compare, snapshot
 
@@ -17,5 +18,18 @@ class Tests(unittest.TestCase):
     def test_no_change(self):
         s = snapshot("https://s.test/", site(b"<script>var a=1</script>"))
         self.assertEqual(compare(s, s), [])
+
+    def test_script_fetches_stop_at_the_site_deadline(self):
+        urls = []
+
+        def get(url):
+            urls.append(url)
+            return url, b'<script src="/slow.js"></script>'
+
+        with patch("scan.time.monotonic", side_effect=[100, 161]):
+            result = snapshot("https://s.test/", get)
+
+        self.assertEqual(urls, ["https://s.test/"])
+        self.assertEqual(result, {"https://s.test/slow.js": None})
 
 unittest.main()

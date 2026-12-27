@@ -1,6 +1,6 @@
 """Instant, read-only checks, so that a first scan has something to report."""
 from urllib.parse import urlsplit
-from safe_fetch import fetch
+from safe_fetch import Blocked, fetch
 from scan import finding
 
 HEADERS = {
@@ -25,8 +25,8 @@ def instant(url, scripts, get=fetch):
         if urlsplit(get(f"http://{host}/")[0]).scheme != "https":
             out.append(finding("Visitors using http are not moved to https.", "high",
                                "Ask your host to redirect all traffic to HTTPS.", f"http://{host}/"))
-    except OSError:
-        pass  # nothing answering on plain HTTP
+    except (Blocked, OSError):
+        pass  # nothing usable answering on plain HTTP
 
     others = sorted({urlsplit(k).hostname for k in scripts if k.startswith("http")} - {host, None})
     if others:
