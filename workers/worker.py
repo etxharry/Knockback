@@ -1,5 +1,6 @@
 """Takes queued scans from the API. Needs WORKER_TOKEN; API_URL is optional."""
 import json, os, time, urllib.request
+from browser import checkout_scripts
 from checks import instant
 from scan import check_ssl, compare, finding, snapshot
 
@@ -13,6 +14,17 @@ def call(path, data):
         body = res.read()
     return json.loads(body) if body else None
 
+def check_checkout(job):
+    try:
+        seen = checkout_scripts(job["url"], job["checkout"], job.get("cart"))
+    except Exception as e:
+        job["problems"] = [finding("We could not check your checkout page.", "medium",
+                                   "Check the checkout settings for this website.", str(e)[:300])]
+        return {}
+    old = {k: v for k, v in (job["baseline"] or {}).items() if k.startswith("checkout:")}
+    job["problems"] = compare(old, seen, "checkout page") if old else []
+    return seen
+
 def run(job):
     ok, findings, scripts = True, [], None
     try:
@@ -22,6 +34,9 @@ def run(job):
             findings += instant(job["url"], scripts)
             if job["baseline"] is not None:
                 findings += compare(job["baseline"], scripts)
+        if scripts is not None and job.get("checkout"):
+            scripts.update(check_checkout(job))
+            findings += job["problems"]
     except Exception as e:
         ok = False
         findings.append(finding("We could not finish checking your website.", "medium",

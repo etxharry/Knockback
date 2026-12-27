@@ -37,6 +37,20 @@ class SiteController extends Controller
         ], 201);
     }
 
+    public function checkout(Request $request, int $id)
+    {
+        $site = Site::where('user_id', $request->user()->id)->findOrFail($id);
+        abort_unless($site->verified_at, 403, 'Verify this site first.');
+        // Paths on the verified site only, never a full address.
+        $path = ['nullable', 'string', 'max:255', 'regex:#^/(?!/)[^\s\\\\]*\z#'];
+        $data = $request->validate(['checkout_path' => $path, 'cart_path' => $path]);
+        $site->checkout_path = $data['checkout_path'] ?? null;
+        $site->cart_path = $data['cart_path'] ?? null;
+        $site->save();
+
+        return $site;
+    }
+
     public function destroy(Request $request, int $id)
     {
         Site::where('user_id', $request->user()->id)->findOrFail($id)->delete();

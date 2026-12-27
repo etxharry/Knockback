@@ -3,6 +3,7 @@ import { api } from './api';
 import { runScan } from './scan';
 import { Site } from './Sites';
 import Report from './Report';
+import Checkout from './Checkout';
 
 export default function SitePage({ id, token, onExpired }) {
   const [site, setSite] = useState(null);
@@ -48,6 +49,7 @@ export default function SitePage({ id, token, onExpired }) {
       {site && (
         <>
           <Site site={site} token={token} onVerified={load} />
+          {site.verified_at && <Checkout site={site} token={token} />}
           <button onClick={scan} disabled={busy}>{busy ? 'Scanning…' : 'Scan now'}</button>
           {finished && <Report result={result} domain={site.url.replace('https://', '')} token={token} />}
           {result && !finished && !busy && <p>A scan is in progress. Press Scan now to follow it.</p>}

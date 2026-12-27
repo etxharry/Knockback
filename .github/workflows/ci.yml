@@ -38,6 +38,7 @@ jobs:
           python-version: '3.12'
       - run: python test_scan.py
       - run: python test_checks.py
+      - run: python test_browser.py
 
   frontend:
     name: Dashboard build

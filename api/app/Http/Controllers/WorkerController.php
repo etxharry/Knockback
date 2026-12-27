@@ -30,9 +30,13 @@ class WorkerController extends Controller
             $baseline = DB::table('script_snapshots')->where('site_id', $scan->site_id)->where('approved', true)
                 ->pluck('content_hash', 'script_url');
 
+            $site = Site::findOrFail($scan->site_id);
+
             return response()->json([
                 'scan_id' => $scan->id,
-                'url' => Site::findOrFail($scan->site_id)->url . '/',
+                'url' => $site->url . '/',
+                'checkout' => $site->verified_at ? $site->checkout_path : null,
+                'cart' => $site->cart_path,
                 'baseline' => $baseline->isEmpty() ? null : $baseline,
             ]);
         });
@@ -77,7 +81,9 @@ class WorkerController extends Controller
     private function saveScripts(int $siteId, array $scripts, $now): void
     {
         $rows = DB::table('script_snapshots')->where('site_id', $siteId)->get();
-        $first = $rows->where('approved', true)->isEmpty();
+        // The home page and the checkout each start their own baseline.
+        $checkout = fn (string $url) => str_starts_with($url, 'checkout:');
+        $known = $rows->where('approved', true)->map(fn ($r) => $checkout($r->script_url))->unique()->all();
         $page = Site::findOrFail($siteId)->url . '/';
 
         foreach ($scripts as $url => $hash) {
@@ -88,7 +94,7 @@ class WorkerController extends Controller
             }
             DB::table('script_snapshots')->insert([
                 'site_id' => $siteId, 'page_url' => $page, 'script_url' => $url, 'content_hash' => $hash,
-                'approved' => $first, 'first_seen_at' => $now, 'last_seen_at' => $now,
+                'approved' => !in_array($checkout($url), $known, true), 'first_seen_at' => $now, 'last_seen_at' => $now,
             ]);
         }
     }

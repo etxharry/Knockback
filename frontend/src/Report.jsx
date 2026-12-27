@@ -65,7 +65,7 @@ export default function Report({ result, domain, token }) {
             <strong>{result.scan.status === 'done' ? verdict(problems) : 'We could not finish this scan.'}</strong>
           </p>
           {problems.map((f) => <Finding key={f.id} f={f} domain={domain} />)}
-          {problems.some((f) => /script (appeared|on your page has changed)/.test(f.what_happened)) && (
+          {problems.some((f) => /script (appeared|on your .*page has changed)/.test(f.what_happened)) && (
             <Approve key={result.scan.id} token={token} siteId={result.scan.site_id} />
           )}
           {checksPassed.length > 0 && (

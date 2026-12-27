@@ -59,14 +59,14 @@ def snapshot(url, get=fetch):
         snap[f"inline:{h[:12]}"] = h
     return snap
 
-def compare(old, new):
+def compare(old, new, page="page"):
     out = []
     for key, h in new.items():
         if key not in old:
-            out.append(finding("A new script appeared on your page.", "medium" if key.startswith("inline:") else "high",
+            out.append(finding(f"A new script appeared on your {page}.", "medium" if key.startswith("inline:") else "high",
                                "Ask your developer whether they added it.", key))
         elif h and old[key] and h != old[key]:
-            out.append(finding("A script on your page has changed.", "medium",
+            out.append(finding(f"A script on your {page} has changed.", "medium",
                                "Check whether a plugin or theme was updated.", key))
     return out
 
