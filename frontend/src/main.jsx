@@ -1,0 +1,133 @@
+import { useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { api } from './api';
+import './style.css';
+
+const ORDER = ['critical', 'high', 'medium', 'low'];
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function Login({ onToken }) {
+  const [isNew, setNew] = useState(false);
+  const [error, setError] = useState('');
+
+  async function submit(e) {
+    e.preventDefault();
+    const body = Object.fromEntries(new FormData(e.target));
+    if (isNew) body.password_confirmation = body.password;
+    try {
+      onToken((await api(isNew ? '/register' : '/login', { body })).token);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="card">
+      <h2>{isNew ? 'Create account' : 'Log in'}</h2>
+      {isNew && <input name="name" placeholder="Name" required />}
+      <input name="email" type="email" placeholder="Email" required />
+      <input name="password" type="password" placeholder="Password (10+ characters)" required />
+      <button>{isNew ? 'Create account' : 'Log in'}</button>
+      {error && <p className="error">{error}</p>}
+      <button type="button" className="link" onClick={() => setNew(!isNew)}>
+        {isNew ? 'I already have an account' : 'Create an account'}
+      </button>
+    </form>
+  );
+}
+
+function Scanner({ token, onExpired }) {
+  const [address, setAddress] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [result, setResult] = useState(null);
+
+  async function scan(e) {
+    e.preventDefault();
+    setBusy(true); setError(''); setResult(null);
+    try {
+      const domain = address.trim().replace(/^https?:\/\//i, '').split('/')[0];
+      const { site } = await api('/sites', { token, body: { domain } });
+      let scanId;
+      try {
+        scanId = (await api(`/sites/${site.id}/scans`, { token, method: 'POST' })).scan_id;
+      } catch (err) {
+        if (err.status !== 409) throw err; // 409: already running, so wait for it
+      }
+      for (let i = 0; i < 60; i++) {
+        await wait(2000);
+        const latest = await api(`/sites/${site.id}/scans/latest`, { token });
+        if ((!scanId || latest.scan.id === scanId) && ['done', 'failed'].includes(latest.scan.status)) {
+          setResult({ domain, ...latest });
+          return;
+        }
+      }
+      throw new Error('The scan is taking too long. Is the worker running?');
+    } catch (err) {
+      if (err.status === 401) onExpired();
+      else setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const findings = result && [...result.findings].sort((a, b) => ORDER.indexOf(a.severity) - ORDER.indexOf(b.severity));
+
+  return (
+    <>
+      <form onSubmit={scan} className="row">
+        <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="example.com" required />
+        <button disabled={busy}>{busy ? 'Scanning…' : 'Scan'}</button>
+      </form>
+      {error && <p className="error">{error}</p>}
+      {result && (
+        <section>
+          <h2>{result.domain}: {result.scan.status === 'done' ? `${findings.length} results` : 'scan incomplete'}</h2>
+          {findings.map((f) => (
+            <article key={f.id} className={`card ${f.severity}`}>
+              <strong>{f.severity.toUpperCase()}</strong>
+              <h3>{f.what_happened}</h3>
+              <p>{f.what_to_do}</p>
+              <small>{f.evidence}</small>
+            </article>
+          ))}
+          <p>A scan cannot prove that a website is secure.</p>
+        </section>
+      )}
+    </>
+  );
+}
+
+function App() {
+  const [token, setToken] = useState(localStorage.getItem('token'));
+  const [logoutError, setLogoutError] = useState('');
+  const [loggingOut, setLoggingOut] = useState(false);
+  const save = (t) => { t ? localStorage.setItem('token', t) : localStorage.removeItem('token'); setToken(t); };
+
+  async function logout() {
+    setLogoutError('');
+    setLoggingOut(true);
+    try {
+      await api('/logout', { token, method: 'POST' });
+      save(null);
+    } catch (err) {
+      if (err.status === 401) save(null);
+      else setLogoutError(`Could not log out: ${err.message}`);
+    } finally {
+      setLoggingOut(false);
+    }
+  }
+
+  return (
+    <main>
+      <header>
+        <h1>Security Audit</h1>
+        {token && <button className="link" disabled={loggingOut} onClick={logout}>{loggingOut ? 'Logging out…' : 'Log out'}</button>}
+      </header>
+      {logoutError && <p className="error">{logoutError}</p>}
+      {token ? <Scanner token={token} onExpired={() => save(null)} /> : <Login onToken={save} />}
+    </main>
+  );
+}
+
+createRoot(document.getElementById('root')).render(<App />);

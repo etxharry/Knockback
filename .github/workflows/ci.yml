@@ -37,3 +37,16 @@ jobs:
           python-version: '3.12'
       - run: python test_scan.py
       - run: python test_checks.py
+
+  frontend:
+    name: Dashboard build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci && npm run build
