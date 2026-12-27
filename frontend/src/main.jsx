@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { api } from './api';
 import Sites from './Sites';
 import { ConfirmBanner, Recover } from './Account';
+import Landing from './Landing';
 import './style.css';
 
 const ORDER = ['critical', 'high', 'medium', 'low'];
@@ -166,6 +167,10 @@ function App() {
       setLoggingOut(false);
     }
   }
+
+  const [showLogin, setShowLogin] = useState(link.has('verified'));
+
+  if (!token && !recover && !showLogin) return <Landing onStart={() => setShowLogin(true)} />;
 
   return (
     <main>

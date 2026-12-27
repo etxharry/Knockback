@@ -1,0 +1,22 @@
+.landing { max-width: 62rem; margin: auto; padding: 1rem 1.25rem 3rem; color: #14213d; line-height: 1.6; }
+.landing h1, .landing h2, .landing nav strong { font-family: system-ui, sans-serif; line-height: 1.1; }
+.landing h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); margin: 0 0 1rem; letter-spacing: -.02em; }
+.landing h2 { font-size: 1.7rem; }
+.landing nav { display: flex; justify-content: space-between; align-items: center; }
+.landing section { padding: 2.5rem 0; border-top: 1px solid #c9d0de; }
+.landing section p, .landing ol { max-width: 38rem; }
+.landing .hero { display: grid; grid-template-columns: 1.3fr 1fr; gap: 2.5rem; align-items: center; border: 0; }
+.landing figure { margin: 0; }
+.landing figcaption { margin-top: .5rem; font-size: .85rem; color: #56607a; }
+.landing .alert { background: #fff; border-top: 8px solid #c62828; padding: 1.25rem; box-shadow: 8px 8px 0 #f2b134; }
+.landing .alert b { color: #b3261e; }
+.landing dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 2.5rem; }
+.landing dt { font-weight: 700; }
+.landing dd { margin: 0; }
+.landing details { padding: .75rem 0; border-bottom: 1px solid #c9d0de; }
+.landing summary { cursor: pointer; font-weight: 600; }
+.landing footer { padding-top: 2rem; border-top: 1px solid #c9d0de; }
+
+@media (max-width: 40rem) {
+  .landing .hero, .landing dl { grid-template-columns: 1fr; }
+}
