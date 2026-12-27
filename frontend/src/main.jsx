@@ -24,7 +24,7 @@ function Login({ onToken }) {
   }
 
   return (
-    <form onSubmit={submit} className="card">
+    <form onSubmit={submit} className="card auth">
       <h2>{isNew ? 'Create account' : 'Log in'}</h2>
       {isNew && <input name="name" placeholder="Name" required />}
       <input name="email" type="email" placeholder="Email" required />
@@ -61,6 +61,7 @@ function Scanner({ token, onExpired }) {
 
   return (
     <>
+      <h1>Check a website</h1>
       <form onSubmit={scan} className="row">
         <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="example.com" aria-label="Website address" required />
         <button disabled={busy}>{busy ? 'Scanning…' : 'Scan'}</button>
@@ -109,7 +110,7 @@ function App() {
   return (
     <main>
       <header>
-        <h1>Security Audit</h1>
+        <a className="brand" href="#">KnockBack</a>
         {token && <button className="link" disabled={loggingOut} onClick={logout}>{loggingOut ? 'Logging out…' : 'Log out'}</button>}
       </header>
       {logoutError && <p className="error">{logoutError}</p>}
@@ -126,7 +127,7 @@ function App() {
       ) : (
         <>
           <Login onToken={save} />
-          <button className="link" onClick={() => setRecover(true)}>Forgot your password?</button>
+          <button className="link center" onClick={() => setRecover(true)}>Forgot your password?</button>
         </>
       )}
     </main>

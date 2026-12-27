@@ -1,4 +1,6 @@
 import './landing.css';
+import ShieldScan from './ShieldScan';
+import Network from './Network';
 
 const CHECKS = [
   ['Your security certificate', 'Whether browsers trust it, and when it expires.'],
@@ -17,8 +19,9 @@ const FAQ = [
 export default function Landing({ onStart }) {
   return (
     <div className="landing">
+      <Network />
       <nav>
-        <strong>Security Audit</strong>
+        <span className="brand">KnockBack</span>
         <button className="link" onClick={onStart}>Log in</button>
       </nav>
 
@@ -28,14 +31,7 @@ export default function Landing({ onStart }) {
           <p>Plain-English security checks for small businesses. See what happened, how serious it is and what to do next.</p>
           <button onClick={onStart}>Check my website</button>
         </div>
-        <figure>
-          <div className="alert">
-            <b>High</b>
-            <h3>A new script appeared on your page.</h3>
-            <p>Ask your developer whether they added it.</p>
-          </div>
-          <figcaption>Example alert</figcaption>
-        </figure>
+        <ShieldScan />
       </section>
 
       <section>

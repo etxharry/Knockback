@@ -25,7 +25,7 @@ function Finding({ f, domain }) {
   const evidence = f.evidence === `https://${domain}/` ? '' : readable(f.evidence);
   return (
     <article className={`card ${f.severity}`}>
-      <strong>{f.severity.toUpperCase()}</strong>
+      <span className="badge">{f.severity.toUpperCase()}</span>
       <h3>{f.what_happened}</h3>
       <p>{technical ? 'Forward this to your developer.' : f.what_to_do}</p>
       {(technical || evidence) && (
@@ -61,7 +61,7 @@ export default function Report({ result, domain, token }) {
   return (
         <section>
           <h2>{domain}</h2>
-          <p className="card">
+          <p className={`card verdict ${result.scan.status !== 'done' || problems.some((f) => ['high', 'critical'].includes(f.severity)) ? 'urgent' : ''}`}>
             <strong>{result.scan.status === 'done' ? verdict(problems) : 'We could not finish this scan.'}</strong>
           </p>
           {problems.map((f) => <Finding key={f.id} f={f} domain={domain} />)}

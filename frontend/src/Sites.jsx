@@ -99,7 +99,7 @@ export default function Sites({ token, refresh }) {
       {sites.map((s) => (
         <a key={s.id} className="card site" href={`#/site/${s.id}`}>
           <strong>{s.url.replace('https://', '')}</strong>
-          <span>{s.verified_at ? 'Verified, scanned daily' : 'Not verified'}</span>
+          <span className={s.verified_at ? 'pill ok' : 'pill'}>{s.verified_at ? 'Verified, scanned daily' : 'Not verified'}</span>
         </a>
       ))}
     </section>

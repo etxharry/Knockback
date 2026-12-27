@@ -1,22 +1,41 @@
-.landing { max-width: 62rem; margin: auto; padding: 1rem 1.25rem 3rem; color: #14213d; line-height: 1.6; }
-.landing h1, .landing h2, .landing nav strong { font-family: system-ui, sans-serif; line-height: 1.1; }
-.landing h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); margin: 0 0 1rem; letter-spacing: -.02em; }
-.landing h2 { font-size: 1.7rem; }
-.landing nav { display: flex; justify-content: space-between; align-items: center; }
-.landing section { padding: 2.5rem 0; border-top: 1px solid #c9d0de; }
-.landing section p, .landing ol { max-width: 38rem; }
-.landing .hero { display: grid; grid-template-columns: 1.3fr 1fr; gap: 2.5rem; align-items: center; border: 0; }
-.landing figure { margin: 0; }
-.landing figcaption { margin-top: .5rem; font-size: .85rem; color: #56607a; }
-.landing .alert { background: #fff; border-top: 8px solid #c62828; padding: 1.25rem; box-shadow: 8px 8px 0 #f2b134; }
-.landing .alert b { color: #b3261e; }
-.landing dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 2.5rem; }
-.landing dt { font-weight: 700; }
-.landing dd { margin: 0; }
-.landing details { padding: .75rem 0; border-bottom: 1px solid #c9d0de; }
-.landing summary { cursor: pointer; font-weight: 600; }
-.landing footer { padding-top: 2rem; border-top: 1px solid #c9d0de; }
-
-@media (max-width: 40rem) {
+.landing { max-width: 66rem; margin: auto; padding: 0 1.25rem 4rem; }
+.landing nav { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; }
+.landing section { padding: 3.5rem 0 1rem; }
+.landing h2 { font-size: 1.8rem; margin: 0 0 1.25rem; }
+.landing section p, .landing ol { max-width: 40rem; }
+.landing .hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 3rem; align-items: center;
+  min-height: 70vh; padding: 2rem 0; }
+.landing h1 { font-size: clamp(2.3rem, 6vw, 4rem); line-height: 1.05; margin: 0 0 1rem;
+  background: linear-gradient(120deg, #fff 40%, #c4b5fd); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.landing .hero p { color: var(--muted); font-size: 1.15rem; }
+.landing .hero button, .landing footer button { box-shadow: 0 0 32px rgb(124 58 237 / .6); }
+.scan { margin: 0; text-align: center; }
+.scan svg { width: min(15rem, 70%); filter: drop-shadow(0 0 30px rgb(124 58 237 / .7)); }
+.scan .shape { fill: #130d22; stroke: #7c3aed; stroke-width: 4; }
+.scan .tick { fill: none; stroke: #f4f1fa; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
+.scan .beam { animation: sweep 2.8s linear infinite; }
+.scan ul { list-style: none; padding: 0; margin: 1.25rem 0 .5rem; text-align: left; }
+.scan li { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin: .5rem 0;
+  padding: .7rem 1rem; border: 1px solid var(--line); border-left: 5px solid var(--green); border-radius: 10px;
+  background: rgb(19 13 34 / .85); animation: appear .5s both; }
+.scan li.warn { border-left-color: var(--amber); }
+.scan li span { color: var(--muted); }
+.scan figcaption { font-size: .85rem; color: var(--muted); }
+@keyframes sweep { to { transform: translateY(280px); } }
+@keyframes appear { from { opacity: 0; transform: translateY(12px); } }
+.network { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .scan .beam { display: none; } .scan li { animation: none; } }
+.landing dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0; }
+.landing dl > div { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1.25rem; }
+.landing dt { font-weight: 700; font-size: 1.1rem; }
+.landing dd { margin: .3rem 0 0; color: var(--muted); }
+.landing ol { list-style: none; counter-reset: step; padding: 0; }
+.landing ol li { counter-increment: step; display: flex; gap: 1rem; align-items: center; margin: .8rem 0; }
+.landing ol li::before { content: counter(step); flex: none; display: grid; place-items: center;
+  width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 700; }
+.landing details { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.landing footer { margin-top: 3rem; padding: 2.5rem 1rem; text-align: center; border-radius: 20px;
+  background: var(--brand-soft); }
+@media (max-width: 46rem) {
   .landing .hero, .landing dl { grid-template-columns: 1fr; }
 }
