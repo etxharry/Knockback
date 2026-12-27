@@ -29,7 +29,11 @@ class Alerter
         }
 
         $site = DB::table('sites')->find($scan->site_id);
-        $email = DB::table('users')->where('id', $site->user_id)->value('email');
+        // Never email an address that nobody has confirmed.
+        $email = DB::table('users')->where('id', $site->user_id)->whereNotNull('email_verified_at')->value('email');
+        if (!$email) {
+            return;
+        }
         $lines = $new->map(fn ($f) => strtoupper($f->severity) . ": {$f->what_happened}\nWhat to do: {$f->what_to_do}");
         $body = "We found new problems on {$site->url}:\n\n" . $lines->implode("\n\n");
 

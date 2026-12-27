@@ -35,6 +35,8 @@ return [
         ],
     ],
 
+    'frontend' => ['url' => env('FRONTEND_URL', 'http://localhost:5173')],
+
     'worker' => ['token' => env('WORKER_TOKEN')],
 
 ];

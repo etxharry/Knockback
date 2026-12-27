@@ -17,6 +17,7 @@ class AuthController extends Controller
             'password' => 'required|string|min:10|confirmed',
         ]);
         $user = User::create($data); // the User model hashes the password
+        rescue(fn () => $user->sendEmailVerificationNotification());
 
         return response()->json(['token' => $user->createToken('web')->plainTextToken], 201);
     }

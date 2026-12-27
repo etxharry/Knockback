@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { api } from './api';
 import Sites from './Sites';
+import { ConfirmBanner, Recover } from './Account';
 import './style.css';
 
 const ORDER = ['critical', 'high', 'medium', 'low'];
@@ -144,6 +145,9 @@ function Scanner({ token, onExpired }) {
 }
 
 function App() {
+  const [link] = useState(() => new URLSearchParams(window.location.search));
+  const [recover, setRecover] = useState(link.has('token'));
+  const done = () => { window.history.replaceState({}, '', '/'); setRecover(false); };
   const [token, setToken] = useState(localStorage.getItem('token'));
   const [logoutError, setLogoutError] = useState('');
   const [loggingOut, setLoggingOut] = useState(false);
@@ -170,7 +174,20 @@ function App() {
         {token && <button className="link" disabled={loggingOut} onClick={logout}>{loggingOut ? 'Logging out…' : 'Log out'}</button>}
       </header>
       {logoutError && <p className="error">{logoutError}</p>}
-      {token ? <Scanner token={token} onExpired={() => save(null)} /> : <Login onToken={save} />}
+      {link.has('verified') && <p className="card">Email address confirmed.</p>}
+      {recover ? (
+        <Recover token={link.get('token')} email={link.get('email')} onDone={() => { save(null); done(); }} />
+      ) : token ? (
+        <>
+          <ConfirmBanner token={token} />
+          <Scanner token={token} onExpired={() => save(null)} />
+        </>
+      ) : (
+        <>
+          <Login onToken={save} />
+          <button className="link" onClick={() => setRecover(true)}>Forgot your password?</button>
+        </>
+      )}
     </main>
   );
 }
